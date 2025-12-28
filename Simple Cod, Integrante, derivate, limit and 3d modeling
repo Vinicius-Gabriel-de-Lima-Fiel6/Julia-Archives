@@ -1,0 +1,33 @@
+using Plots, Symbolics, QuadGK
+gr()q
+f(x) = x^3 - 4x^2 + 6
+
+@variables x_sym
+df_sym = substitute(Symbolics.derivative(f(x_sym), x_sym), Dict())
+println("A derivada analítica é: ", df_sym)
+
+
+df_num(x) = 3x^2 - 8x  
+
+
+area, erro = quadgk(f, 0, 2) # Integral de f de 0 a 2
+println("A integral de f(x) de 0 a 2 é: ", area)
+
+
+g(x, y) = f(x) + y^2
+xs = range(-2, 4, length=50)
+ys = range(-5, 5, length=50)
+zs = [g(x, y) for x in xs, y in ys]
+
+
+
+p1 = plot(xs, f.(xs), label="f(x) = x³-4x²+6", lw=3, color=:blue)
+plot!(p1, xs, df_num.(xs), label="f'(x) (Derivada)", lw=2, color=:red, linestyle=:dash)
+title!(p1, "Análise 2D: Função vs Derivada")
+
+
+p2 = surface(xs, ys, zs', title="Modelagem 3D: z = f(x) + y²", 
+             colormap=:viridis, camera=(30, 45))
+
+
+plot(p1, p2, layout=(1, 2), size=(1000, 500))
